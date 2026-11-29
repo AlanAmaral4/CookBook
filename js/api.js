@@ -1,10 +1,29 @@
-const URL_BASE = "http://localhost:3000"
+import { URL_BASE } from "./config.js"
+
+function paraReceita(recipe) {
+    return {
+        id: recipe.id,
+        titulo: recipe.title,
+        tipo: recipe.type,
+        ingredientes: recipe.ingredients,
+        preparo: recipe.instructions
+    }
+}
+
+function paraRecipe(receita) {
+    return {
+        title: receita.titulo,
+        type: receita.tipo,
+        ingredients: receita.ingredientes,
+        instructions: receita.preparo
+    }
+}
 
 const api = {
     async buscarReceitas() {
         try {
-            const resposta = await axios.get(`${URL_BASE}/receitas`)
-            return resposta.data
+            const resposta = await axios.get(`${URL_BASE}/recipes`)
+            return resposta.data.map(paraReceita)
         } catch (error) {
             alert("Erro ao carregar a lista de receitas")
         }
@@ -12,8 +31,8 @@ const api = {
 
     async buscarReceitaPorId(id) {
         try {
-            const resposta = await axios.get(`${URL_BASE}/receitas/${id}`)
-            return resposta.data
+            const resposta = await axios.get(`${URL_BASE}/recipes/${id}`)
+            return paraReceita(resposta.data)
         } catch (error) {
             alert("Erro ao carregar receita")
         }
@@ -21,7 +40,7 @@ const api = {
 
     async cadastrarReceita(receita) {
         try {
-            await axios.post(`${URL_BASE}/receitas`, receita)
+            await axios.post(`${URL_BASE}/recipes`, paraRecipe(receita))
         } catch (error) {
             alert("Erro ao cadastrar receita")
         }
@@ -29,7 +48,7 @@ const api = {
 
     async alterarReceita(receita) {
         try {
-            await axios.put(`${URL_BASE}/receitas/${receita.id}`, receita)
+            await axios.put(`${URL_BASE}/recipes/${receita.id}`, paraRecipe(receita))
         } catch (error) {
             alert("Erro ao alterar receita")
         }
@@ -37,7 +56,7 @@ const api = {
 
     async deletarReceita(id) {
         try {
-            await axios.delete(`${URL_BASE}/receitas/${id}`)
+            await axios.delete(`${URL_BASE}/recipes/${id}`)
         } catch (error) {
             alert("Erro ao deletar receita")
         }
@@ -60,7 +79,7 @@ const api = {
 
     async favoritar(id, favorito) {
         try {
-            await axios.patch(`${URL_BASE}/receitas/${id}`, { favorito })
+            await axios.patch(`${URL_BASE}/recipes/${id}`, { favorito })
         } catch (error) {
             alert("Erro ao favoritar receita")
         }
