@@ -29,13 +29,37 @@ function paraRecipe(receita) {
     }
 }
 
+function avisarErro(error, mensagemPadrao) {
+    const status = error.response?.status
+
+    if (status === 401) {
+        localStorage.removeItem("token")
+        alert("Sua sessão expirou. Entre de novo para continuar.")
+    } else if (status === 403) {
+        alert("Você só pode alterar ou excluir as receitas que você criou.")
+    } else if (status === 404) {
+        alert("Essa receita não existe mais. A lista foi atualizada.")
+    } else {
+        alert(mensagemPadrao)
+    }
+}
+
 const api = {
+    estaLogado() {
+        return localStorage.getItem("token") !== null
+    },
+
+    logout() {
+        localStorage.removeItem("token")
+    },
+
     async buscarReceitas() {
         try {
             const resposta = await http.get("/recipes")
             return resposta.data.map(paraReceita)
         } catch (error) {
-            alert("Erro ao carregar a lista de receitas")
+            alert("Não foi possível carregar as receitas. Confira se a API está no ar.")
+            return []
         }
     },
 
@@ -51,24 +75,30 @@ const api = {
     async cadastrarReceita(receita) {
         try {
             await http.post("/recipes", paraRecipe(receita))
+            return true
         } catch (error) {
-            alert("Erro ao cadastrar receita")
+            avisarErro(error, "Não foi possível cadastrar a receita.")
+            return false
         }
     },
 
     async alterarReceita(receita) {
         try {
             await http.put(`/recipes/${receita.id}`, paraRecipe(receita))
+            return true
         } catch (error) {
-            alert("Erro ao alterar receita")
+            avisarErro(error, "Não foi possível alterar a receita.")
+            return false
         }
     },
 
     async deletarReceita(id) {
         try {
             await http.delete(`/recipes/${id}`)
+            return true
         } catch (error) {
-            alert("Erro ao deletar receita")
+            avisarErro(error, "Não foi possível excluir a receita.")
+            return false
         }
     },
 
@@ -78,7 +108,11 @@ const api = {
             localStorage.setItem("token", resposta.data.token)
             return true
         } catch (error) {
-            alert("E-mail ou senha inválidos. Confira e tente de novo.")
+            if (error.response?.status === 401) {
+                alert("E-mail ou senha inválidos. Confira e tente de novo.")
+            } else {
+                alert("Não foi possível entrar. Confira se a API está no ar.")
+            }
             return false
         }
     },

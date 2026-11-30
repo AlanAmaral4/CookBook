@@ -1,11 +1,20 @@
 import api from "./api.js"
 
 const listaReceitas = document.querySelector("#listaReceitas")
+const btnEntrar = document.querySelector("#btnEntrar")
+const btnSair = document.querySelector("#btnSair")
+const btnNovaReceita = document.querySelector("#novaReceitaBtn")
 
 const ui = {
-    async renderizarReceitas(receitasFiltradas = null) {
-        listaReceitas.innerHTML = ""
+    atualizarSessao() {
+        const logado = api.estaLogado()
 
+        btnEntrar.classList.toggle("d-none", logado)
+        btnSair.classList.toggle("d-none", !logado)
+        btnNovaReceita.classList.toggle("d-none", !logado)
+    },
+
+    async renderizarReceitas(receitasFiltradas = null) {
         try {
             let receitas 
 
@@ -14,7 +23,8 @@ const ui = {
             } else {
                 receitas = await api.buscarReceitas()
             }
-            
+
+            listaReceitas.innerHTML = ""
             receitas.forEach((receita) => {this.criarReceita(receita)})
 
         } catch (error) {
@@ -26,7 +36,6 @@ const ui = {
         const idReceita = document.querySelector("#idReceita")
         const titulo = document.querySelector("#titulo")
         const tipo = document.querySelector("#tipo")
-        const nota = document.querySelector("#nota")
         const ingredientes = document.querySelector("#ingredientes")
         const preparo = document.querySelector("#preparo")
         const modalTitulo = document.querySelector("#modalTitulo")
@@ -37,7 +46,6 @@ const ui = {
         idReceita.value = receita.id
         titulo.value = receita.titulo
         tipo.value = receita.tipo
-        nota.value = receita.nota
         ingredientes.value = receita.ingredientes
         preparo.value = receita.preparo
     },
@@ -48,16 +56,6 @@ const ui = {
 
         const tipo = document.querySelector("#visualizarTipo")
         tipo.textContent = receita.tipo
-
-        const nota = document.querySelector("#visualizarNota")
-        nota.innerHTML = ""
-        this.criarIconeEstrela(receita, nota)
-
-        const span = document.createElement("span")
-        span.classList.add("text-muted", "ms-1", "fw-normal")
-        span.id = ("visualizarSpan")
-        span.textContent = `(${receita.nota})`
-        nota.appendChild(span)
 
         const ingredientes = document.querySelector("#visualizarIngredientes")
         ingredientes.innerHTML = ""
@@ -121,18 +119,8 @@ const ui = {
 
         const titulo = document.createElement("h5")
         titulo.classList.add("card-title", "fw-bold", "text-dark")
+        titulo.classList.add("mb-3")
         titulo.textContent = receita.titulo
-
-
-        const divEstrelas = document.createElement("div")
-        divEstrelas.classList.add("mb-3", "text-warning", "small")
-
-        this.criarIconeEstrela(receita, divEstrelas)
-
-        const notaSpan = document.createElement("span")
-        notaSpan.classList.add("text-muted", "ms-1")
-        notaSpan.textContent = `(${receita.nota})`
-        divEstrelas.appendChild(notaSpan)
 
 
         const divBotoes = document.createElement("div")
@@ -175,45 +163,29 @@ const ui = {
             const confirmar = confirm(`Tem certeza que quer excluir a receita: ${receita.titulo}?`)
 
             if (confirmar) {
-                try {
-                    await api.deletarReceita(receita.id)
-                    ui.renderizarReceitas()
-                } catch (error) {
-                    alert("Erro ao exluir receita")
-                }
+                await api.deletarReceita(receita.id)
+                ui.atualizarSessao()
+                ui.renderizarReceitas()
             }
 
         })
 
         divBotoes.appendChild(btnVerReceita)
-        divBotoes.appendChild(btnEditar)
-        divBotoes.appendChild(btnExcluir)
+
+        if (api.estaLogado()) {
+            divBotoes.appendChild(btnEditar)
+            divBotoes.appendChild(btnExcluir)
+        }
 
 
         divCardBody.appendChild(divFlex)
         divCardBody.appendChild(titulo)
-        divCardBody.appendChild(divEstrelas)
         divCardBody.appendChild(divBotoes)
 
         divCard.appendChild(divCardBody)
         li.appendChild(divCard)
 
         listaReceitas.appendChild(li)
-    },
-
-    criarIconeEstrela(receita, div) {
-        for (let i = 1; i <= 5; i++) {
-            const iconeEstrela = document.createElement("i")
-            iconeEstrela.classList.add("bi")
-
-            if (i <= receita.nota) {
-                iconeEstrela.classList.add("bi-star-fill", "text-warning")
-            } else {
-                iconeEstrela.classList.add("bi-star", "text-warning")
-            }
-
-            div.appendChild(iconeEstrela)
-        }
     }
 
 }

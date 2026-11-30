@@ -11,6 +11,10 @@ const formularioLogin = document.querySelector("#formLogin")
 const modalLogin = document.querySelector("#modalLogin")
 const inputEmailLogin = document.querySelector("#emailLogin")
 
+const btnSair = document.querySelector("#btnSair")
+const modalReceita = document.querySelector("#modalReceita")
+
+ui.atualizarSessao()
 ui.renderizarReceitas()
 
 formularioLogin.addEventListener("submit", async (evento) => {
@@ -24,11 +28,17 @@ formularioLogin.addEventListener("submit", async (evento) => {
     if (logou) {
         bootstrap.Modal.getInstance(modalLogin).hide()
         formularioLogin.reset()
+        await recarregarTela()
     }
 })
 
 modalLogin.addEventListener("shown.bs.modal", () => {
     inputEmailLogin.focus()
+})
+
+btnSair.addEventListener("click", async () => {
+    api.logout()
+    await recarregarTela()
 })
 
 formularioReceita.addEventListener("submit", async (evento) => {
@@ -37,18 +47,22 @@ formularioReceita.addEventListener("submit", async (evento) => {
     const id = document.querySelector("#idReceita").value
     const titulo = document.querySelector("#titulo").value
     const tipo = document.querySelector("#tipo").value
-    const nota = document.querySelector("#nota").value
     const ingredientes = document.querySelector("#ingredientes").value
     const preparo = document.querySelector("#preparo").value
 
+    let salvou
     if (id) {
-        await api.alterarReceita({ id, titulo, tipo, nota, ingredientes, preparo })
+        salvou = await api.alterarReceita({ id, titulo, tipo, ingredientes, preparo })
     } else {
-        await api.cadastrarReceita({ titulo, tipo, nota, ingredientes, preparo })
+        salvou = await api.cadastrarReceita({ titulo, tipo, ingredientes, preparo })
     }
 
-    await ui.renderizarReceitas()
-    limparFormulario()
+    if (salvou) {
+        bootstrap.Modal.getInstance(modalReceita).hide()
+        limparFormulario()
+    }
+
+    await recarregarTela()
 })
 
 inputBusca.addEventListener("input", async () => {
@@ -71,6 +85,13 @@ filtroFavoritos.addEventListener("click", async () => {
 btnCancelar.addEventListener("click", () => {
     limparFormulario()
 })
+
+async function recarregarTela() {
+    ui.atualizarSessao()
+    inputBusca.value = ""
+    filtroFavoritos.checked = false
+    await ui.renderizarReceitas()
+}
 
 function limparFormulario() {
     formularioReceita.reset()
