@@ -1,5 +1,15 @@
 import { URL_BASE } from "./config.js"
 
+const http = axios.create({ baseURL: URL_BASE })
+
+http.interceptors.request.use((config) => {
+    const token = localStorage.getItem("token")
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`
+    }
+    return config
+})
+
 function paraReceita(recipe) {
     return {
         id: recipe.id,
@@ -22,7 +32,7 @@ function paraRecipe(receita) {
 const api = {
     async buscarReceitas() {
         try {
-            const resposta = await axios.get(`${URL_BASE}/recipes`)
+            const resposta = await http.get("/recipes")
             return resposta.data.map(paraReceita)
         } catch (error) {
             alert("Erro ao carregar a lista de receitas")
@@ -31,7 +41,7 @@ const api = {
 
     async buscarReceitaPorId(id) {
         try {
-            const resposta = await axios.get(`${URL_BASE}/recipes/${id}`)
+            const resposta = await http.get(`/recipes/${id}`)
             return paraReceita(resposta.data)
         } catch (error) {
             alert("Erro ao carregar receita")
@@ -40,7 +50,7 @@ const api = {
 
     async cadastrarReceita(receita) {
         try {
-            await axios.post(`${URL_BASE}/recipes`, paraRecipe(receita))
+            await http.post("/recipes", paraRecipe(receita))
         } catch (error) {
             alert("Erro ao cadastrar receita")
         }
@@ -48,7 +58,7 @@ const api = {
 
     async alterarReceita(receita) {
         try {
-            await axios.put(`${URL_BASE}/recipes/${receita.id}`, paraRecipe(receita))
+            await http.put(`/recipes/${receita.id}`, paraRecipe(receita))
         } catch (error) {
             alert("Erro ao alterar receita")
         }
@@ -56,7 +66,7 @@ const api = {
 
     async deletarReceita(id) {
         try {
-            await axios.delete(`${URL_BASE}/recipes/${id}`)
+            await http.delete(`/recipes/${id}`)
         } catch (error) {
             alert("Erro ao deletar receita")
         }
@@ -64,7 +74,7 @@ const api = {
 
     async login(email, senha) {
         try {
-            const resposta = await axios.post(`${URL_BASE}/login`, { email: email, password: senha })
+            const resposta = await http.post("/login", { email: email, password: senha })
             localStorage.setItem("token", resposta.data.token)
             return true
         } catch (error) {
@@ -90,7 +100,7 @@ const api = {
 
     async favoritar(id, favorito) {
         try {
-            await axios.patch(`${URL_BASE}/recipes/${id}`, { favorito })
+            await http.patch(`/recipes/${id}`, { favorito })
         } catch (error) {
             alert("Erro ao favoritar receita")
         }
