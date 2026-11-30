@@ -141,6 +141,20 @@ const api = {
             showError(error, "Não foi possível carregar os favoritos.")
             return []
         }
+    },
+
+    async rateRecipe(id, rating) {
+        try {
+            await http.put(`/recipes/${id}/rating`, { rating })
+            return true
+        } catch (error) {
+            if (error.response?.status === 403) {
+                alert("Você não pode avaliar a sua própria receita.")
+            } else {
+                showError(error, "Não foi possível avaliar a receita.")
+            }
+            return false
+        }
     }
 
 }

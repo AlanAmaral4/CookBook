@@ -74,12 +74,78 @@ const ui = {
         instructions.value = recipe.instructions
     },
 
+    formatRating(recipe) {
+        if (recipe.ratingCount === 0) {
+            return "Sem avaliações"
+        }
+
+        const average = recipe.averageRating.toFixed(1).replace(".", ",")
+        const label = recipe.ratingCount === 1 ? "avaliação" : "avaliações"
+        return `★ ${average} (${recipe.ratingCount} ${label})`
+    },
+
+    fillRateArea(recipe) {
+        const rateArea = document.querySelector("#rateArea")
+        rateArea.innerHTML = ""
+        rateArea.classList.toggle("d-none", !api.isLoggedIn())
+
+        const label = document.createElement("span")
+        label.classList.add("text-muted", "me-1")
+        label.textContent = "Sua nota:"
+        rateArea.appendChild(label)
+
+        const starIcons = []
+
+        for (let value = 1; value <= 5; value++) {
+            const starButton = document.createElement("button")
+            starButton.type = "button"
+            starButton.classList.add("btn", "border-0", "p-0", "fs-4", "text-warning")
+            starButton.setAttribute("title", `Dar nota ${value}`)
+
+            const starIcon = document.createElement("i")
+            starIcon.classList.add("bi", "bi-star")
+            starIcons.push(starIcon)
+            starButton.appendChild(starIcon)
+
+            starButton.addEventListener("mouseenter", () => {
+                starIcons.forEach((icon, index) => {
+                    icon.classList.toggle("bi-star-fill", index < value)
+                    icon.classList.toggle("bi-star", index >= value)
+                })
+            })
+
+            starButton.addEventListener("click", async () => {
+                const rated = await api.rateRecipe(recipe.id, value)
+
+                if (rated) {
+                    const updatedRecipe = await api.getRecipeById(recipe.id)
+                    this.fillViewModal(updatedRecipe)
+                    await this.refreshView()
+                }
+            })
+
+            rateArea.appendChild(starButton)
+        }
+
+        rateArea.onmouseleave = () => {
+            starIcons.forEach((icon) => {
+                icon.classList.remove("bi-star-fill")
+                icon.classList.add("bi-star")
+            })
+        }
+    },
+
     fillViewModal(recipe) {
         const title = document.querySelector("#viewTitle")
         title.textContent = recipe.title
 
         const type = document.querySelector("#viewType")
         type.textContent = recipe.type
+
+        const rating = document.querySelector("#viewRating")
+        rating.textContent = this.formatRating(recipe)
+
+        this.fillRateArea(recipe)
 
         const ingredients = document.querySelector("#viewIngredients")
         ingredients.innerHTML = ""
@@ -149,8 +215,12 @@ const ui = {
 
         const title = document.createElement("h5")
         title.classList.add("card-title", "fw-bold", "text-dark")
-        title.classList.add("mb-3")
+        title.classList.add("mb-1")
         title.textContent = recipe.title
+
+        const rating = document.createElement("p")
+        rating.classList.add("small", "text-muted", "mb-3")
+        rating.textContent = this.formatRating(recipe)
 
 
         const buttonsDiv = document.createElement("div")
@@ -209,6 +279,7 @@ const ui = {
 
         divCardBody.appendChild(divFlex)
         divCardBody.appendChild(title)
+        divCardBody.appendChild(rating)
         divCardBody.appendChild(buttonsDiv)
 
         divCard.appendChild(divCardBody)
