@@ -46,6 +46,16 @@ const ui = {
         }
     },
 
+    async refreshView() {
+        if (favoritesFilter.checked) {
+            await this.renderRecipes(await api.getFavorites())
+        } else if (searchInput.value) {
+            await this.renderRecipes(await api.searchRecipes(searchInput.value))
+        } else {
+            await this.renderRecipes()
+        }
+    },
+
     async fillForm(id) {
         const recipeId = document.querySelector("#recipeId")
         const title = document.querySelector("#title")
@@ -126,13 +136,7 @@ const ui = {
                 await api.favorite(recipe.id)
             }
 
-            if (favoritesFilter.checked) {
-                ui.renderRecipes(await api.getFavorites())
-            } else if (searchInput.value) {
-                ui.renderRecipes(await api.searchRecipes(searchInput.value))
-            } else {
-                ui.renderRecipes()
-            }
+            await ui.refreshView()
         })
 
 
@@ -190,8 +194,7 @@ const ui = {
 
             if (confirmed) {
                 await api.deleteRecipe(recipe.id)
-                ui.updateSession()
-                ui.renderRecipes()
+                await ui.refreshView()
             }
 
         })

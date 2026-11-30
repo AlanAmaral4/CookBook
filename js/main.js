@@ -5,8 +5,6 @@ const recipeForm = document.querySelector("#recipeForm")
 const searchInput = document.querySelector("#searchInput")
 const favoritesFilter = document.querySelector("#favoritesFilter")
 
-const cancelButton = document.querySelector("#cancelButton")
-
 const loginForm = document.querySelector("#loginForm")
 const loginModal = document.querySelector("#loginModal")
 const loginEmailInput = document.querySelector("#loginEmail")
@@ -59,7 +57,6 @@ recipeForm.addEventListener("submit", async (event) => {
 
     if (saved) {
         bootstrap.Modal.getInstance(recipeModal).hide()
-        clearForm()
     }
 
     await refreshScreen()
@@ -84,9 +81,7 @@ favoritesFilter.addEventListener("click", async () => {
     }
 })
 
-cancelButton.addEventListener("click", () => {
-    clearForm()
-})
+recipeModal.addEventListener("hidden.bs.modal", clearForm)
 
 async function refreshScreen() {
     ui.updateSession()
