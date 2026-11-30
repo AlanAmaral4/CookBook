@@ -113,23 +113,33 @@ const api = {
         }
     },
 
-    async toggleFavorite(id, favorite) {
+    async favorite(id) {
         try {
-            await http.patch(`/recipes/${id}`, { favorite })
+            await http.put(`/recipes/${id}/favorite`)
+            return true
         } catch (error) {
-            alert("Erro ao favoritar receita")
+            showError(error, "Não foi possível favoritar a receita.")
+            return false
+        }
+    },
+
+    async unfavorite(id) {
+        try {
+            await http.delete(`/recipes/${id}/favorite`)
+            return true
+        } catch (error) {
+            showError(error, "Não foi possível desfavoritar a receita.")
+            return false
         }
     },
 
     async getFavorites() {
         try {
-            const recipes = await this.getRecipes()
-            const filteredRecipes = recipes.filter((recipe) => {
-                return recipe.favorite === true
-            })
-            return filteredRecipes
+            const response = await http.get("/recipes/favorites")
+            return response.data
         } catch (error) {
-            alert("Erro ao buscar favoritos")
+            showError(error, "Não foi possível carregar os favoritos.")
+            return []
         }
     }
 

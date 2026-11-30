@@ -4,6 +4,9 @@ const recipeList = document.querySelector("#recipeList")
 const loginButton = document.querySelector("#loginButton")
 const logoutButton = document.querySelector("#logoutButton")
 const newRecipeButton = document.querySelector("#newRecipeButton")
+const favoritesArea = document.querySelector("#favoritesArea")
+const favoritesFilter = document.querySelector("#favoritesFilter")
+const searchInput = document.querySelector("#searchInput")
 
 const ui = {
     updateSession() {
@@ -12,6 +15,7 @@ const ui = {
         loginButton.classList.toggle("d-none", loggedIn)
         logoutButton.classList.toggle("d-none", !loggedIn)
         newRecipeButton.classList.toggle("d-none", !loggedIn)
+        favoritesArea.classList.toggle("d-none", !loggedIn)
     },
 
     async renderRecipes(filteredRecipes = null) {
@@ -24,6 +28,16 @@ const ui = {
                 recipes = await api.getRecipes()
             }
 
+            if (api.isLoggedIn()) {
+                const favorites = await api.getFavorites()
+                const favoriteIds = favorites.map((favorite) => favorite.id)
+
+                recipes.forEach((recipe) => {
+                    recipe.favorite = favoriteIds.includes(recipe.id)
+                })
+            }
+
+            this.updateSession()
             recipeList.innerHTML = ""
             recipes.forEach((recipe) => {this.createRecipeCard(recipe)})
 
@@ -106,15 +120,27 @@ const ui = {
         heartButton.appendChild(heartIcon)
 
         heartButton.addEventListener("click", async () => {
+            if (recipe.favorite) {
+                await api.unfavorite(recipe.id)
+            } else {
+                await api.favorite(recipe.id)
+            }
 
-            await api.toggleFavorite(recipe.id, !recipe.favorite)
-            ui.renderRecipes()
-
+            if (favoritesFilter.checked) {
+                ui.renderRecipes(await api.getFavorites())
+            } else if (searchInput.value) {
+                ui.renderRecipes(await api.searchRecipes(searchInput.value))
+            } else {
+                ui.renderRecipes()
+            }
         })
 
 
         divFlex.appendChild(spanBadge)
-        divFlex.appendChild(heartButton)
+
+        if (api.isLoggedIn()) {
+            divFlex.appendChild(heartButton)
+        }
 
 
         const title = document.createElement("h5")

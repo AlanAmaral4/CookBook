@@ -66,6 +66,8 @@ recipeForm.addEventListener("submit", async (event) => {
 })
 
 searchInput.addEventListener("input", async () => {
+    favoritesFilter.checked = false
+
     const term = searchInput.value
     const filteredRecipes = await api.searchRecipes(term)
     await ui.renderRecipes(filteredRecipes)
