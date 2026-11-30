@@ -7,18 +7,18 @@
 }
 
 :root {
-    --cor-cabecalho: #c75d2d;
-    --cor-titulo: #000;
+    --header-color: #c75d2d;
+    --title-color: #000;
 }
 
 
-#cabecalho {
+#header {
 
-    & #cabecalho__nav {
-        background-color: var(--cor-cabecalho);
+    & #header__nav {
+        background-color: var(--header-color);
 
-        & #navbar-titulo {
-            color: var(--cor-titulo);
+        & #navbar-title {
+            color: var(--title-color);
         }
 
     }

@@ -1,100 +1,100 @@
 import ui from "./ui.js";
 import api from "./api.js";
 
-const formularioReceita = document.querySelector("#formReceita")
-const inputBusca = document.querySelector("#inputBusca")
-const filtroFavoritos = document.querySelector("#filtroFavoritos")
+const recipeForm = document.querySelector("#recipeForm")
+const searchInput = document.querySelector("#searchInput")
+const favoritesFilter = document.querySelector("#favoritesFilter")
 
-const btnCancelar = document.querySelector("#btnCancelar")
+const cancelButton = document.querySelector("#cancelButton")
 
-const formularioLogin = document.querySelector("#formLogin")
-const modalLogin = document.querySelector("#modalLogin")
-const inputEmailLogin = document.querySelector("#emailLogin")
+const loginForm = document.querySelector("#loginForm")
+const loginModal = document.querySelector("#loginModal")
+const loginEmailInput = document.querySelector("#loginEmail")
 
-const btnSair = document.querySelector("#btnSair")
-const modalReceita = document.querySelector("#modalReceita")
+const logoutButton = document.querySelector("#logoutButton")
+const recipeModal = document.querySelector("#recipeModal")
 
-ui.atualizarSessao()
-ui.renderizarReceitas()
+ui.updateSession()
+ui.renderRecipes()
 
-formularioLogin.addEventListener("submit", async (evento) => {
-    evento.preventDefault()
+loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault()
 
-    const email = document.querySelector("#emailLogin").value
-    const senha = document.querySelector("#senhaLogin").value
+    const email = document.querySelector("#loginEmail").value
+    const password = document.querySelector("#loginPassword").value
 
-    const logou = await api.login(email, senha)
+    const loggedIn = await api.login(email, password)
 
-    if (logou) {
-        bootstrap.Modal.getInstance(modalLogin).hide()
-        formularioLogin.reset()
-        await recarregarTela()
+    if (loggedIn) {
+        bootstrap.Modal.getInstance(loginModal).hide()
+        loginForm.reset()
+        await refreshScreen()
     }
 })
 
-modalLogin.addEventListener("shown.bs.modal", () => {
-    inputEmailLogin.focus()
+loginModal.addEventListener("shown.bs.modal", () => {
+    loginEmailInput.focus()
 })
 
-btnSair.addEventListener("click", async () => {
+logoutButton.addEventListener("click", async () => {
     api.logout()
-    await recarregarTela()
+    await refreshScreen()
 })
 
-formularioReceita.addEventListener("submit", async (evento) => {
-    evento.preventDefault()
+recipeForm.addEventListener("submit", async (event) => {
+    event.preventDefault()
 
-    const id = document.querySelector("#idReceita").value
-    const titulo = document.querySelector("#titulo").value
-    const tipo = document.querySelector("#tipo").value
-    const ingredientes = document.querySelector("#ingredientes").value
-    const preparo = document.querySelector("#preparo").value
+    const id = document.querySelector("#recipeId").value
+    const title = document.querySelector("#title").value
+    const type = document.querySelector("#type").value
+    const ingredients = document.querySelector("#ingredients").value
+    const instructions = document.querySelector("#instructions").value
 
-    let salvou
+    let saved
     if (id) {
-        salvou = await api.alterarReceita({ id, titulo, tipo, ingredientes, preparo })
+        saved = await api.updateRecipe(id, { title, type, ingredients, instructions })
     } else {
-        salvou = await api.cadastrarReceita({ titulo, tipo, ingredientes, preparo })
+        saved = await api.createRecipe({ title, type, ingredients, instructions })
     }
 
-    if (salvou) {
-        bootstrap.Modal.getInstance(modalReceita).hide()
-        limparFormulario()
+    if (saved) {
+        bootstrap.Modal.getInstance(recipeModal).hide()
+        clearForm()
     }
 
-    await recarregarTela()
+    await refreshScreen()
 })
 
-inputBusca.addEventListener("input", async () => {
-    const termo = inputBusca.value
-    const receitasFiltradas = await api.filtrarPorTermo(termo)
-    await ui.renderizarReceitas(receitasFiltradas)
+searchInput.addEventListener("input", async () => {
+    const term = searchInput.value
+    const filteredRecipes = await api.searchRecipes(term)
+    await ui.renderRecipes(filteredRecipes)
 })
 
-filtroFavoritos.addEventListener("click", async () => {
-    inputBusca.value = ""
+favoritesFilter.addEventListener("click", async () => {
+    searchInput.value = ""
 
-    if (filtroFavoritos.checked) {
-        const favoritos = await api.buscarFavoritos()
-        ui.renderizarReceitas(favoritos)
+    if (favoritesFilter.checked) {
+        const favorites = await api.getFavorites()
+        ui.renderRecipes(favorites)
     } else {
-        ui.renderizarReceitas()
+        ui.renderRecipes()
     }
 })
 
-btnCancelar.addEventListener("click", () => {
-    limparFormulario()
+cancelButton.addEventListener("click", () => {
+    clearForm()
 })
 
-async function recarregarTela() {
-    ui.atualizarSessao()
-    inputBusca.value = ""
-    filtroFavoritos.checked = false
-    await ui.renderizarReceitas()
+async function refreshScreen() {
+    ui.updateSession()
+    searchInput.value = ""
+    favoritesFilter.checked = false
+    await ui.renderRecipes()
 }
 
-function limparFormulario() {
-    formularioReceita.reset()
-    document.querySelector("#idReceita").value = ""
-    document.querySelector("#modalTitulo").textContent = "Nova Receita"
+function clearForm() {
+    recipeForm.reset()
+    document.querySelector("#recipeId").value = ""
+    document.querySelector("#recipeModalTitle").textContent = "Nova Receita"
 }

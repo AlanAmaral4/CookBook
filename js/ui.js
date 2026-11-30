@@ -1,80 +1,80 @@
 import api from "./api.js"
 
-const listaReceitas = document.querySelector("#listaReceitas")
-const btnEntrar = document.querySelector("#btnEntrar")
-const btnSair = document.querySelector("#btnSair")
-const btnNovaReceita = document.querySelector("#novaReceitaBtn")
+const recipeList = document.querySelector("#recipeList")
+const loginButton = document.querySelector("#loginButton")
+const logoutButton = document.querySelector("#logoutButton")
+const newRecipeButton = document.querySelector("#newRecipeButton")
 
 const ui = {
-    atualizarSessao() {
-        const logado = api.estaLogado()
+    updateSession() {
+        const loggedIn = api.isLoggedIn()
 
-        btnEntrar.classList.toggle("d-none", logado)
-        btnSair.classList.toggle("d-none", !logado)
-        btnNovaReceita.classList.toggle("d-none", !logado)
+        loginButton.classList.toggle("d-none", loggedIn)
+        logoutButton.classList.toggle("d-none", !loggedIn)
+        newRecipeButton.classList.toggle("d-none", !loggedIn)
     },
 
-    async renderizarReceitas(receitasFiltradas = null) {
+    async renderRecipes(filteredRecipes = null) {
         try {
-            let receitas 
+            let recipes
 
-            if (receitasFiltradas) {
-                receitas = receitasFiltradas
+            if (filteredRecipes) {
+                recipes = filteredRecipes
             } else {
-                receitas = await api.buscarReceitas()
+                recipes = await api.getRecipes()
             }
 
-            listaReceitas.innerHTML = ""
-            receitas.forEach((receita) => {this.criarReceita(receita)})
+            recipeList.innerHTML = ""
+            recipes.forEach((recipe) => {this.createRecipeCard(recipe)})
 
         } catch (error) {
             alert(error)
         }
     },
 
-    async preencherFormulario(id) {
-        const idReceita = document.querySelector("#idReceita")
-        const titulo = document.querySelector("#titulo")
-        const tipo = document.querySelector("#tipo")
-        const ingredientes = document.querySelector("#ingredientes")
-        const preparo = document.querySelector("#preparo")
-        const modalTitulo = document.querySelector("#modalTitulo")
-        modalTitulo.textContent = "Editar Receita"
+    async fillForm(id) {
+        const recipeId = document.querySelector("#recipeId")
+        const title = document.querySelector("#title")
+        const type = document.querySelector("#type")
+        const ingredients = document.querySelector("#ingredients")
+        const instructions = document.querySelector("#instructions")
+        const recipeModalTitle = document.querySelector("#recipeModalTitle")
+        recipeModalTitle.textContent = "Editar Receita"
 
-        const receita = await api.buscarReceitaPorId(id)
+        const recipe = await api.getRecipeById(id)
 
-        idReceita.value = receita.id
-        titulo.value = receita.titulo
-        tipo.value = receita.tipo
-        ingredientes.value = receita.ingredientes
-        preparo.value = receita.preparo
+        recipeId.value = recipe.id
+        title.value = recipe.title
+        type.value = recipe.type
+        ingredients.value = recipe.ingredients
+        instructions.value = recipe.instructions
     },
 
-    preencherModalVerReceita(receita) {
-        const titulo = document.querySelector("#visualizarTitulo")
-        titulo.textContent = receita.titulo
+    fillViewModal(recipe) {
+        const title = document.querySelector("#viewTitle")
+        title.textContent = recipe.title
 
-        const tipo = document.querySelector("#visualizarTipo")
-        tipo.textContent = receita.tipo
+        const type = document.querySelector("#viewType")
+        type.textContent = recipe.type
 
-        const ingredientes = document.querySelector("#visualizarIngredientes")
-        ingredientes.innerHTML = ""
+        const ingredients = document.querySelector("#viewIngredients")
+        ingredients.innerHTML = ""
 
-        const listaIngredientes = receita.ingredientes.split(",")
-        listaIngredientes.forEach((ingrediente) => {
+        const ingredientList = recipe.ingredients.split(",")
+        ingredientList.forEach((ingredient) => {
             const li = document.createElement("li")
             li.classList.add("list-group-item")
-            li.textContent = ingrediente.trim()
-            ingredientes.appendChild(li)
+            li.textContent = ingredient.trim()
+            ingredients.appendChild(li)
         })
 
-        const preparo = document.querySelector("#visualizarPreparo")
-        preparo.textContent = receita.preparo
+        const instructions = document.querySelector("#viewInstructions")
+        instructions.textContent = recipe.instructions
 
 
     },
 
-    criarReceita(receita) {
+    createRecipeCard(recipe) {
         const li = document.createElement("li")
         li.classList.add("col-md-4", "col-sm-6")
 
@@ -89,103 +89,103 @@ const ui = {
 
         const spanBadge = document.createElement("span")
         spanBadge.classList.add("badge", "bg-warning", "text-dark", "rounded-pill")
-        spanBadge.textContent = receita.tipo
+        spanBadge.textContent = recipe.type
 
 
-        const btnCoracao = document.createElement("button")
-        btnCoracao.classList.add("btn", "border-0", "p-0")
+        const heartButton = document.createElement("button")
+        heartButton.classList.add("btn", "border-0", "p-0")
 
-        const iconeCoracao = document.createElement("i")
+        const heartIcon = document.createElement("i")
 
-        if (receita.favorito) {
-            iconeCoracao.classList.add("bi", "bi-heart-fill", "text-danger", "fs-5")
+        if (recipe.favorite) {
+            heartIcon.classList.add("bi", "bi-heart-fill", "text-danger", "fs-5")
         } else {
-            iconeCoracao.classList.add("bi", "bi-heart", "text-danger", "fs-5")
+            heartIcon.classList.add("bi", "bi-heart", "text-danger", "fs-5")
         }
 
-        btnCoracao.appendChild(iconeCoracao)
+        heartButton.appendChild(heartIcon)
 
-        btnCoracao.addEventListener("click", async () => {
+        heartButton.addEventListener("click", async () => {
 
-            await api.favoritar(receita.id, !receita.favorito)
-            ui.renderizarReceitas()
+            await api.toggleFavorite(recipe.id, !recipe.favorite)
+            ui.renderRecipes()
 
         })
 
 
         divFlex.appendChild(spanBadge)
-        divFlex.appendChild(btnCoracao)
+        divFlex.appendChild(heartButton)
 
 
-        const titulo = document.createElement("h5")
-        titulo.classList.add("card-title", "fw-bold", "text-dark")
-        titulo.classList.add("mb-3")
-        titulo.textContent = receita.titulo
+        const title = document.createElement("h5")
+        title.classList.add("card-title", "fw-bold", "text-dark")
+        title.classList.add("mb-3")
+        title.textContent = recipe.title
 
 
-        const divBotoes = document.createElement("div")
-        divBotoes.classList.add("mt-auto", "d-flex", "gap-2")
+        const buttonsDiv = document.createElement("div")
+        buttonsDiv.classList.add("mt-auto", "d-flex", "gap-2")
 
-        const btnVerReceita = document.createElement("button")
-        btnVerReceita.classList.add("btn", "btn-dark", "flex-grow-1", "btn-sm", "btn-ver-receita")
-        btnVerReceita.setAttribute("data-bs-toggle", "modal")
-        btnVerReceita.setAttribute("data-bs-target", "#modalVisualizar")
-        btnVerReceita.textContent = "Ver Receita"
+        const viewButton = document.createElement("button")
+        viewButton.classList.add("btn", "btn-dark", "flex-grow-1", "btn-sm")
+        viewButton.setAttribute("data-bs-toggle", "modal")
+        viewButton.setAttribute("data-bs-target", "#viewModal")
+        viewButton.textContent = "Ver Receita"
 
-        btnVerReceita.addEventListener("click", () => {
-            this.preencherModalVerReceita(receita)
+        viewButton.addEventListener("click", () => {
+            this.fillViewModal(recipe)
         })
 
 
-        const btnEditar = document.createElement("button")
-        btnEditar.classList.add("btn", "btn-outline-secondary", "rounded-circle", "btn-sm")
-        btnEditar.setAttribute("title", "Editar")
-        btnEditar.setAttribute("data-bs-toggle", "modal")
-        btnEditar.setAttribute("data-bs-target", "#modalReceita")
-        const iconeCaneta = document.createElement("i")
-        iconeCaneta.classList.add("bi", "bi-pencil-fill")
-        btnEditar.appendChild(iconeCaneta)
+        const editButton = document.createElement("button")
+        editButton.classList.add("btn", "btn-outline-secondary", "rounded-circle", "btn-sm")
+        editButton.setAttribute("title", "Editar")
+        editButton.setAttribute("data-bs-toggle", "modal")
+        editButton.setAttribute("data-bs-target", "#recipeModal")
+        const pencilIcon = document.createElement("i")
+        pencilIcon.classList.add("bi", "bi-pencil-fill")
+        editButton.appendChild(pencilIcon)
 
-        btnEditar.addEventListener("click", () => {
+        editButton.addEventListener("click", () => {
 
-            ui.preencherFormulario(receita.id)
+            ui.fillForm(recipe.id)
 
         })
 
-        const btnExcluir = document.createElement("button")
-        btnExcluir.classList.add("btn", "btn-outline-danger", "rounded-circle", "btn-sm")
-        btnExcluir.setAttribute("title", "Excluir")
-        const iconeLixeira = document.createElement("i")
-        iconeLixeira.classList.add("bi", "bi-trash-fill")
-        btnExcluir.appendChild(iconeLixeira)
+        const deleteButton = document.createElement("button")
+        deleteButton.classList.add("btn", "btn-outline-danger", "rounded-circle", "btn-sm")
+        deleteButton.setAttribute("title", "Excluir")
+        const trashIcon = document.createElement("i")
+        trashIcon.classList.add("bi", "bi-trash-fill")
+        deleteButton.appendChild(trashIcon)
 
-        btnExcluir.addEventListener("click", async () => {
-            const confirmar = confirm(`Tem certeza que quer excluir a receita: ${receita.titulo}?`)
+        deleteButton.addEventListener("click", async () => {
+            const confirmed = confirm(`Tem certeza que quer excluir a receita: ${recipe.title}?`)
 
-            if (confirmar) {
-                await api.deletarReceita(receita.id)
-                ui.atualizarSessao()
-                ui.renderizarReceitas()
+            if (confirmed) {
+                await api.deleteRecipe(recipe.id)
+                ui.updateSession()
+                ui.renderRecipes()
             }
 
         })
 
-        divBotoes.appendChild(btnVerReceita)
+        buttonsDiv.appendChild(viewButton)
 
-        if (api.estaLogado()) {
-            divBotoes.appendChild(btnEditar)
-            divBotoes.appendChild(btnExcluir)
+        if (api.isLoggedIn()) {
+            buttonsDiv.appendChild(editButton)
+            buttonsDiv.appendChild(deleteButton)
         }
 
 
         divCardBody.appendChild(divFlex)
-        divCardBody.appendChild(titulo)
-        divCardBody.appendChild(divBotoes)
+        divCardBody.appendChild(title)
+        divCardBody.appendChild(buttonsDiv)
 
         divCard.appendChild(divCardBody)
         li.appendChild(divCard)
 
-        listaReceitas.appendChild(li)
+        recipeList.appendChild(li)
     }
 
 }

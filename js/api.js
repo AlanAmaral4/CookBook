@@ -1,6 +1,6 @@
-import { URL_BASE } from "./config.js"
+import { BASE_URL } from "./config.js"
 
-const http = axios.create({ baseURL: URL_BASE })
+const http = axios.create({ baseURL: BASE_URL })
 
 http.interceptors.request.use((config) => {
     const token = localStorage.getItem("token")
@@ -10,26 +10,7 @@ http.interceptors.request.use((config) => {
     return config
 })
 
-function paraReceita(recipe) {
-    return {
-        id: recipe.id,
-        titulo: recipe.title,
-        tipo: recipe.type,
-        ingredientes: recipe.ingredients,
-        preparo: recipe.instructions
-    }
-}
-
-function paraRecipe(receita) {
-    return {
-        title: receita.titulo,
-        type: receita.tipo,
-        ingredients: receita.ingredientes,
-        instructions: receita.preparo
-    }
-}
-
-function avisarErro(error, mensagemPadrao) {
+function showError(error, defaultMessage) {
     const status = error.response?.status
 
     if (status === 401) {
@@ -40,12 +21,12 @@ function avisarErro(error, mensagemPadrao) {
     } else if (status === 404) {
         alert("Essa receita não existe mais. A lista foi atualizada.")
     } else {
-        alert(mensagemPadrao)
+        alert(defaultMessage)
     }
 }
 
 const api = {
-    estaLogado() {
+    isLoggedIn() {
         return localStorage.getItem("token") !== null
     },
 
@@ -53,59 +34,59 @@ const api = {
         localStorage.removeItem("token")
     },
 
-    async buscarReceitas() {
+    async getRecipes() {
         try {
-            const resposta = await http.get("/recipes")
-            return resposta.data.map(paraReceita)
+            const response = await http.get("/recipes")
+            return response.data
         } catch (error) {
             alert("Não foi possível carregar as receitas. Confira se a API está no ar.")
             return []
         }
     },
 
-    async buscarReceitaPorId(id) {
+    async getRecipeById(id) {
         try {
-            const resposta = await http.get(`/recipes/${id}`)
-            return paraReceita(resposta.data)
+            const response = await http.get(`/recipes/${id}`)
+            return response.data
         } catch (error) {
             alert("Erro ao carregar receita")
         }
     },
 
-    async cadastrarReceita(receita) {
+    async createRecipe(recipe) {
         try {
-            await http.post("/recipes", paraRecipe(receita))
+            await http.post("/recipes", recipe)
             return true
         } catch (error) {
-            avisarErro(error, "Não foi possível cadastrar a receita.")
+            showError(error, "Não foi possível cadastrar a receita.")
             return false
         }
     },
 
-    async alterarReceita(receita) {
+    async updateRecipe(id, recipe) {
         try {
-            await http.put(`/recipes/${receita.id}`, paraRecipe(receita))
+            await http.put(`/recipes/${id}`, recipe)
             return true
         } catch (error) {
-            avisarErro(error, "Não foi possível alterar a receita.")
+            showError(error, "Não foi possível alterar a receita.")
             return false
         }
     },
 
-    async deletarReceita(id) {
+    async deleteRecipe(id) {
         try {
             await http.delete(`/recipes/${id}`)
             return true
         } catch (error) {
-            avisarErro(error, "Não foi possível excluir a receita.")
+            showError(error, "Não foi possível excluir a receita.")
             return false
         }
     },
 
-    async login(email, senha) {
+    async login(email, password) {
         try {
-            const resposta = await http.post("/login", { email: email, password: senha })
-            localStorage.setItem("token", resposta.data.token)
+            const response = await http.post("/login", { email: email, password: password })
+            localStorage.setItem("token", response.data.token)
             return true
         } catch (error) {
             if (error.response?.status === 401) {
@@ -117,36 +98,36 @@ const api = {
         }
     },
 
-    async filtrarPorTermo(termo) {
+    async searchRecipes(term) {
         try {
-            const receitas = await this.buscarReceitas()
-            const termoMaiuscolo = termo.toUpperCase()
-            const receitasFiltradas = receitas.filter((receita) => {
-                const titulo = receita.titulo.toUpperCase().includes(termoMaiuscolo)
-                const tipo = receita.tipo.toUpperCase().includes(termoMaiuscolo)
-                return titulo || tipo
+            const recipes = await this.getRecipes()
+            const upperTerm = term.toUpperCase()
+            const filteredRecipes = recipes.filter((recipe) => {
+                const title = recipe.title.toUpperCase().includes(upperTerm)
+                const type = recipe.type.toUpperCase().includes(upperTerm)
+                return title || type
             })
-            return receitasFiltradas
+            return filteredRecipes
         } catch (error) {
             alert("Erro ao filtrar receitas")
         }
     },
 
-    async favoritar(id, favorito) {
+    async toggleFavorite(id, favorite) {
         try {
-            await http.patch(`/recipes/${id}`, { favorito })
+            await http.patch(`/recipes/${id}`, { favorite })
         } catch (error) {
             alert("Erro ao favoritar receita")
         }
     },
 
-    async buscarFavoritos() {
+    async getFavorites() {
         try {
-            const receitas = await this.buscarReceitas()
-            const receitasFiltradas = receitas.filter((receita) => {
-                return receita.favorito === true
+            const recipes = await this.getRecipes()
+            const filteredRecipes = recipes.filter((recipe) => {
+                return recipe.favorite === true
             })
-            return receitasFiltradas
+            return filteredRecipes
         } catch (error) {
             alert("Erro ao buscar favoritos")
         }

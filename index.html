@@ -18,25 +18,25 @@
 
 <body class="d-flex flex-column min-vh-100">
 
-    <header id="cabecalho">
-        <nav class="navbar py-3" id="cabecalho__nav">
+    <header id="header">
+        <nav class="navbar py-3" id="header__nav">
             <div class="container-fluid d-flex justify-content-between align-items-center">
-                <a class="navbar-brand ms-2 ms-md-5 fs-4 fs-md-2" id="navbar-titulo">
+                <a class="navbar-brand ms-2 ms-md-5 fs-4 fs-md-2" id="navbar-title">
                     <strong>Cook</strong>Book <i class="bi bi-journal-bookmark-fill"></i>
                 </a>
 
                 <div class="d-flex gap-2 me-2 me-md-5">
-                    <button class="btn btn-outline-dark fw-bold" type="button" id="btnEntrar" data-bs-toggle="modal"
-                        data-bs-target="#modalLogin">
+                    <button class="btn btn-outline-dark fw-bold" type="button" id="loginButton" data-bs-toggle="modal"
+                        data-bs-target="#loginModal">
                         Entrar
                     </button>
 
                     <button class="btn btn-warning fs-6 fs-md-4 fw-bold shadow-sm d-none" type="button"
-                        id="novaReceitaBtn" data-bs-toggle="modal" data-bs-target="#modalReceita">
+                        id="newRecipeButton" data-bs-toggle="modal" data-bs-target="#recipeModal">
                         Nova Receita
                     </button>
 
-                    <button class="btn btn-outline-dark fw-bold d-none" type="button" id="btnSair">
+                    <button class="btn btn-outline-dark fw-bold d-none" type="button" id="logoutButton">
                         Sair
                     </button>
                 </div>
@@ -46,22 +46,22 @@
 
     <main class="container my-5">
 
-        <section class="row g-3 align-items-center mb-5 p-4 bg-white rounded-4 shadow-sm" id="formulario">
+        <section class="row g-3 align-items-center mb-5 p-4 bg-white rounded-4 shadow-sm" id="searchSection">
 
             <div class="col-md-9">
-                <label for="inputBusca" class="form-label visually-hidden">Buscar</label>
+                <label for="searchInput" class="form-label visually-hidden">Buscar</label>
                 <div class="input-group">
                     <span class="input-group-text bg-white border-end-0">
                         <i class="bi bi-search text-muted"></i>
                     </span>
-                    <input type="text" class="form-control border-start-0 ps-0" id="inputBusca"
+                    <input type="text" class="form-control border-start-0 ps-0" id="searchInput"
                         placeholder="O que vamos cozinhar hoje?">
                 </div>
             </div>
 
             <div class="col-md-3 d-grid">
-                <input type="checkbox" class="btn-check" id="filtroFavoritos" autocomplete="off">
-                <label class="btn btn-outline-danger" for="filtroFavoritos">
+                <input type="checkbox" class="btn-check" id="favoritesFilter" autocomplete="off">
+                <label class="btn btn-outline-danger" for="favoritesFilter">
                     <i class="bi bi-heart-fill"></i> Ver Favoritos
                 </label>
             </div>
@@ -69,7 +69,7 @@
 
         <section>
 
-            <ul id="listaReceitas" class="row g-4 list-unstyled p-0">
+            <ul id="recipeList" class="row g-4 list-unstyled p-0">
 
 
 
@@ -130,26 +130,26 @@
     </footer>
 
 
-    <div class="modal fade" id="modalReceita" tabindex="-1" aria-labelledby="modalTitulo" aria-hidden="true">
+    <div class="modal fade" id="recipeModal" tabindex="-1" aria-labelledby="recipeModalTitle" aria-hidden="true">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header bg-warning border-0">
-                    <h5 class="modal-title fw-bold" id="modalTitulo">Nova Receita</h5>
+                    <h5 class="modal-title fw-bold" id="recipeModalTitle">Nova Receita</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
                 </div>
                 <div class="modal-body p-4">
 
-                    <form id="formReceita">
-                        <input type="hidden" id="idReceita">
+                    <form id="recipeForm">
+                        <input type="hidden" id="recipeId">
                         <div class="mb-3">
-                            <label for="titulo" class="form-label fw-bold">Nome da Receita</label>
-                            <input type="text" class="form-control" id="titulo" required maxlength="100"
+                            <label for="title" class="form-label fw-bold">Nome da Receita</label>
+                            <input type="text" class="form-control" id="title" required maxlength="100"
                                 placeholder="Ex: Lasanha Bolonhesa">
                         </div>
 
                         <div class="mb-3">
-                            <label for="tipo" class="form-label fw-bold">Tipo de Culinária</label>
-                            <select class="form-select" id="tipo" required>
+                            <label for="type" class="form-label fw-bold">Tipo de Culinária</label>
+                            <select class="form-select" id="type" required>
                                 <option value="" selected disabled>Selecione...</option>
                                 <option value="Brasileira">Brasileira</option>
                                 <option value="Italiana">Italiana</option>
@@ -160,22 +160,22 @@
                         </div>
 
                         <div class="mb-3">
-                            <label for="ingredientes" class="form-label fw-bold">Ingredientes</label>
-                            <textarea class="form-control" id="ingredientes" required maxlength="1000" rows="3"
+                            <label for="ingredients" class="form-label fw-bold">Ingredientes</label>
+                            <textarea class="form-control" id="ingredients" required maxlength="1000" rows="3"
                                 placeholder="Liste os itens separados por vírgula..."></textarea>
                         </div>
 
                         <div class="mb-3">
-                            <label for="preparo" class="form-label fw-bold">Modo de Preparo</label>
-                            <textarea class="form-control" id="preparo" required maxlength="4000" rows="4"
+                            <label for="instructions" class="form-label fw-bold">Modo de Preparo</label>
+                            <textarea class="form-control" id="instructions" required maxlength="4000" rows="4"
                                 placeholder="Descreva o passo a passo..."></textarea>
                         </div>
 
                         <div class="d-flex justify-content-end gap-2 mt-3">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="btnCancelar">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="cancelButton">
                                 Cancelar
                             </button>
-                            <button type="submit" class="btn btn-success px-4" id="btnSalvar">
+                            <button type="submit" class="btn btn-success px-4" id="saveButton">
                                 Salvar Receita
                             </button>
                         </div>
@@ -186,12 +186,12 @@
         </div>
     </div>
 
-    <div class="modal fade" id="modalVisualizar" tabindex="-1" aria-labelledby="visualizarTitulo" aria-hidden="true">
+    <div class="modal fade" id="viewModal" tabindex="-1" aria-labelledby="viewTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content border-0 shadow">
 
                 <div class="modal-header bg-dark text-white">
-                    <h5 class="modal-title fw-bold" id="visualizarTitulo">
+                    <h5 class="modal-title fw-bold" id="viewTitle">
                         ...
                     </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
@@ -201,7 +201,7 @@
                 <div class="modal-body p-4">
 
                     <div class="d-flex gap-2 mb-4">
-                        <span class="badge bg-warning text-dark fs-6" id="visualizarTipo">...</span>
+                        <span class="badge bg-warning text-dark fs-6" id="viewType">...</span>
                     </div>
 
                     <div class="row">
@@ -209,7 +209,7 @@
                             <h6 class="fw-bold text-uppercase text-muted mb-3">
                                 <i class="bi bi-basket-fill me-1"></i> Ingredientes
                             </h6>
-                            <ul class="list-group list-group-flush" id="visualizarIngredientes">
+                            <ul class="list-group list-group-flush" id="viewIngredients">
                                 <li class="list-group-item">Carregando...</li>
                             </ul>
                         </div>
@@ -218,7 +218,7 @@
                             <h6 class="fw-bold text-uppercase text-muted mb-3">
                                 <i class="bi bi-fire me-1"></i> Modo de Preparo
                             </h6>
-                            <p class="text-secondary" id="visualizarPreparo"
+                            <p class="text-secondary" id="viewInstructions"
                                 style="white-space: pre-line; text-align: justify;">
                                 Carregando...
                             </p>
@@ -237,22 +237,22 @@
         </div>
     </div>
 
-    <div class="modal fade" id="modalLogin" tabindex="-1" aria-labelledby="tituloLogin" aria-hidden="true">
+    <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginTitle" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header bg-warning border-0">
-                    <h5 class="modal-title fw-bold" id="tituloLogin">Entrar</h5>
+                    <h5 class="modal-title fw-bold" id="loginTitle">Entrar</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
                 </div>
                 <div class="modal-body p-4">
-                    <form id="formLogin">
+                    <form id="loginForm">
                         <div class="mb-3">
-                            <label for="emailLogin" class="form-label fw-bold">E-mail</label>
-                            <input type="email" class="form-control" id="emailLogin" autocomplete="username" required>
+                            <label for="loginEmail" class="form-label fw-bold">E-mail</label>
+                            <input type="email" class="form-control" id="loginEmail" autocomplete="username" required>
                         </div>
                         <div class="mb-3">
-                            <label for="senhaLogin" class="form-label fw-bold">Senha</label>
-                            <input type="password" class="form-control" id="senhaLogin" autocomplete="current-password"
+                            <label for="loginPassword" class="form-label fw-bold">Senha</label>
+                            <input type="password" class="form-control" id="loginPassword" autocomplete="current-password"
                                 required>
                         </div>
                         <div class="d-flex justify-content-end">
