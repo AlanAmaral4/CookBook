@@ -62,6 +62,17 @@ const api = {
         }
     },
 
+    async login(email, senha) {
+        try {
+            const resposta = await axios.post(`${URL_BASE}/login`, { email: email, password: senha })
+            localStorage.setItem("token", resposta.data.token)
+            return true
+        } catch (error) {
+            alert("E-mail ou senha inválidos. Confira e tente de novo.")
+            return false
+        }
+    },
+
     async filtrarPorTermo(termo) {
         try {
             const receitas = await this.buscarReceitas()

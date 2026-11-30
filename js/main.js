@@ -7,7 +7,29 @@ const filtroFavoritos = document.querySelector("#filtroFavoritos")
 
 const btnCancelar = document.querySelector("#btnCancelar")
 
+const formularioLogin = document.querySelector("#formLogin")
+const modalLogin = document.querySelector("#modalLogin")
+const inputEmailLogin = document.querySelector("#emailLogin")
+
 ui.renderizarReceitas()
+
+formularioLogin.addEventListener("submit", async (evento) => {
+    evento.preventDefault()
+
+    const email = document.querySelector("#emailLogin").value
+    const senha = document.querySelector("#senhaLogin").value
+
+    const logou = await api.login(email, senha)
+
+    if (logou) {
+        bootstrap.Modal.getInstance(modalLogin).hide()
+        formularioLogin.reset()
+    }
+})
+
+modalLogin.addEventListener("shown.bs.modal", () => {
+    inputEmailLogin.focus()
+})
 
 formularioReceita.addEventListener("submit", async (evento) => {
     evento.preventDefault()
